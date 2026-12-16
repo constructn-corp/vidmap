@@ -60,7 +60,11 @@ def build_model_flythrough_sequence(playback: Playback, resolution: Resolution) 
     if not poses:
         raise ValueError(f"Selected model has no finite registered camera poses: {model_path}")
 
-    images = _image_paths(rgb_dir, tuple(poses))
+    # A rig frame registers one image per sensor at the same timestamp: follow each frame's reference sensor.
+    reference_names = tuple(
+        str(image.name) for image in model.images.values() if image.has_pose and image.is_ref_in_frame()
+    )
+    images = _image_paths(rgb_dir, reference_names)
     path_names, _elapsed = _elapsed_timestamps(
         tuple(name for name in poses if name in images),
         timestamps=frame_timestamps,
@@ -434,7 +438,9 @@ def _elapsed_timestamps(
         scale = 1.0
     else:
         median = float(np.median(deltas)) if len(deltas) else 0.0
-        candidates = [scale for scale in (1.0, 1e6, 1e9) if 1.0 / 240.0 <= median / scale <= 2.0]
+        # Seconds allow sparse captures (e.g. selected panoramas); the gap ranges of the three units stay disjoint.
+        upper = {1.0: 60.0, 1e6: 2.0, 1e9: 2.0}
+        candidates = [scale for scale in upper if 1.0 / 240.0 <= median / scale <= upper[scale]]
         if len(candidates) != 1:
             raise ValueError(
                 "Could not infer whether integer flythrough timestamps use seconds, microseconds, or nanoseconds"
