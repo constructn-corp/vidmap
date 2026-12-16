@@ -17,7 +17,6 @@ from pathlib import Path
 from PIL import Image
 
 from vidmap.datasets.local import IMAGE_SUFFIXES
-from vidmap.mapper import Mapper
 from vidmap.mapper.inputs import MapperInputs
 from vidmap.run_options import RunOptions
 
@@ -426,6 +425,7 @@ def run_mapping(
 ):
     """Map one finalized boundary and return its reconstruction."""
     from vidmap.configuration.dump import dump_mapping_configs, validate_mapping_config_provenance
+    from vidmap.mapper import Mapper
 
     mapper_inputs = resolve_mapper_inputs(frontend_conf, mapper_inputs)
     if scene_name is None:
