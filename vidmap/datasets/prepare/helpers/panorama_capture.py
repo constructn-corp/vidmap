@@ -177,7 +177,7 @@ def _render(identity, source_root, target, cameras, rotations):
             pixels = np.asarray(image.convert("RGB"))
         for directory, xy in maps:
             rendered = cv2.remap(pixels, xy, None, cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
-            # Lossless either way; level 1 encodes ~4.5x faster than PIL's default 6 for ~8% larger files.
+            # PNG is lossless at any level; level 1 trades slightly larger files for much faster encoding.
             Image.fromarray(rendered).save(directory / f"{Path(frame['image_name']).stem}.png", compress_level=1)
 
 
